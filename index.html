@@ -1257,7 +1257,16 @@ html[data-theme="light"] #zero-startup-sequence .zero-boot-core:after{border-col
 html[data-theme="light"] #zero-startup-sequence .zero-boot-orbit{border-color:rgba(55,125,205,.30)!important}
 html[data-theme="light"] #zero-startup-sequence .zero-boot-scan{background:linear-gradient(90deg,transparent,rgba(35,115,210,.58),transparent)!important}
 </style>
-</head><body>
+<style id="zero-basketball-integration">
+#basketballLaunch{display:grid;place-items:center;width:38px;height:38px;border:1px solid #3d566c;border-radius:11px;background:linear-gradient(145deg,#162b3b,#0c1722);color:#9bdcff;cursor:pointer;box-shadow:0 0 14px #3999d522}
+#basketballLaunch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#basketballExperience{position:fixed;inset:0;z-index:99999;background:#080d14}
+#basketballExperience[hidden]{display:none}
+.basketball-shell{position:absolute;inset:0;display:flex;flex-direction:column}
+#basketballClose{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;padding:9px 13px;border:1px solid #4a6379;border-radius:10px;background:#101d2aee;color:#d9efff;font:600 12px Inter,system-ui,sans-serif;box-shadow:0 4px 18px #0008;backdrop-filter:blur(12px)}
+#basketballFrame{width:100%;height:100%;border:0;background:#080b0f}
+body.basketball-open{overflow:hidden}
+</style></head><body>
 <div id="zero-startup-sequence" class="is-active" role="status" aria-live="polite" aria-label="Z.E.R.O. starting">
   <div class="zero-boot-noise" aria-hidden="true"></div>
   <div class="zero-boot-content">
@@ -1332,7 +1341,7 @@ window.addEventListener('pagehide', () => window.__zeroBootOrbDestroy?.(), { onc
 </defs></svg>
 <canvas id="cosmos" aria-hidden="true"></canvas>
 <div id="app">
-<header id="bar"><div class="br"><button class="ib settings-cog" id="gear" type="button" aria-label="Open settings" title="Settings"><svg class="settings-gear-svg" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M9.55 2.4h4.9l.55 2.35a7.8 7.8 0 0 1 1.55.9l2.25-.8 2.45 4.25-1.72 1.62c.1.85.1 1.7 0 2.55l1.72 1.62-2.45 4.25-2.25-.8a7.8 7.8 0 0 1-1.55.9l-.55 2.35h-4.9L9 19.24a7.8 7.8 0 0 1-1.55-.9l-2.25.8-2.45-4.25 1.72-1.62a10.8 10.8 0 0 1 0-2.55L2.75 9.1 5.2 4.85l2.25.8A7.8 7.8 0 0 1 9 4.75L9.55 2.4Z"/><circle cx="12" cy="12" r="3.25"/></svg></button></div><nav class="tabs" aria-label="Main views"><button class="tab active" id="homeTab" type="button" aria-label="Home" title="Home" aria-pressed="true" data-tab="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="nav-fill" d="M3.5 10.6 12 3.8l8.5 6.8v9.1a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8.5 21v-7.2h7V21M2.5 11.3 12 3.5l9.5 7.8"/></svg><span class="sr-only">Home</span></button><button class="tab" id="dataTab" type="button" aria-label="Visuals and statistics" title="Visuals &amp; Stats" aria-pressed="false" data-tab="data"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="nav-fill" d="M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/><path d="M3 21h18M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg><span class="sr-only">Visuals &amp; Stats</span></button></nav><div class="rt"><div class="mode-actions" aria-label="Modes">
+<header id="bar"><div class="br"><button class="ib settings-cog" id="gear" type="button" aria-label="Open settings" title="Settings"><svg class="settings-gear-svg" viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M9.55 2.4h4.9l.55 2.35a7.8 7.8 0 0 1 1.55.9l2.25-.8 2.45 4.25-1.72 1.62c.1.85.1 1.7 0 2.55l1.72 1.62-2.45 4.25-2.25-.8a7.8 7.8 0 0 1-1.55.9l-.55 2.35h-4.9L9 19.24a7.8 7.8 0 0 1-1.55-.9l-2.25.8-2.45-4.25 1.72-1.62a10.8 10.8 0 0 1 0-2.55L2.75 9.1 5.2 4.85l2.25.8A7.8 7.8 0 0 1 9 4.75L9.55 2.4Z"/><circle cx="12" cy="12" r="3.25"/></svg></button></div><nav class="tabs" aria-label="Main views"><button class="tab active" id="homeTab" type="button" aria-label="Home" title="Home" aria-pressed="true" data-tab="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="nav-fill" d="M3.5 10.6 12 3.8l8.5 6.8v9.1a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3z"/><path d="M8.5 21v-7.2h7V21M2.5 11.3 12 3.5l9.5 7.8"/></svg><span class="sr-only">Home</span></button><button class="tab" id="dataTab" type="button" aria-label="Visuals and statistics" title="Visuals &amp; Stats" aria-pressed="false" data-tab="data"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="nav-fill" d="M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/><path d="M3 21h18M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg><span class="sr-only">Visuals &amp; Stats</span></button></nav><div class="rt"><div class="mode-actions" aria-label="Modes"><button id="basketballLaunch" type="button" aria-label="Basketball" title="Basketball"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 8.5c5.5 1 11.5 6 13 12M20.5 8.5c-5.5 1-11.5 6-13 12M12 3v18M3 12h18"/></svg></button>
 <button id="battleModeLaunch" type="button" aria-label="Enter Battle Mode" title="Battle Mode"><svg class="battle-helmet-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3 13 12.5 10.5 10 20 3Z"/><path d="m17.2 5.8-5.4 5.4"/><path d="m8.2 8.2 6.6 6.6"/><path d="M8.2 8.2 3.8 12.6 5.2 14 9.6 9.6Z"/></svg></button>
 <button id="focusLaunch" type="button" aria-label="Focus button" title="Focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg></button>
 </div><span class="stat" id="stat" data-s="standby" title="System status"><i></i><span id="st">STANDBY</span></span></div></header>
@@ -7316,4 +7325,18 @@ if(data.active&&data.active.status==="active"){restoreClock();}
 })();
 </script>
 <!-- /ZERO_FOCUS_MODE_V1 -->
-</body></html>
+<div id="basketballExperience" hidden><div class="basketball-shell"><button id="basketballClose" type="button" aria-label="Return to Z.E.R.O.">← Z.E.R.O.</button><iframe id="basketballFrame" title="Z.E.R.O. Basketball" src="./basketball/index.html"></iframe></div></div><script>
+(function(){
+ const panel=document.getElementById('basketballExperience');
+ const open=document.getElementById('basketballLaunch');
+ const close=document.getElementById('basketballClose');
+ const frame=document.getElementById('basketballFrame');
+ if(!panel||!open||!close||!frame)return;
+ function show(){panel.hidden=false;document.body.classList.add('basketball-open');}
+ function hide(){panel.hidden=true;document.body.classList.remove('basketball-open');}
+ open.addEventListener('click',show);
+ close.addEventListener('click',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)hide();});
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='zero-close-basketball')hide();});
+})();
+</script></body></html>
