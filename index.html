@@ -1459,7 +1459,7 @@ window.addEventListener('pagehide', () => window.__zeroBootOrbDestroy?.(), { onc
     <div class="bt-divider"></div>
     <div id="btInternalEvents"></div>
     <div class="bt-divider"></div>
-    <div class="bt-kicker">HOOP CENTRAL LINK</div>
+    <div class="bt-kicker">HOOP CENTRAL LINK</div><div class="bt-actions"><a class="bt-action secondary" href="https://k4iran.github.io/Hoop-central/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">OPEN HOOP CENTRAL ↗</a></div>
     <p class="bt-inline-hint" id="btHoopCentralStatus">Checking for Hoop Central data in this browser...</p>
     <label>Import a Hoop Central JSON export<input class="bt-input" id="btHoopCentralImport" type="file" accept=".json,application/json"></label>
     <p class="bt-inline-hint">On the same browser origin, ZERO can read Hoop Central's local player data directly. Otherwise, export from Hoop Central and import the JSON file here. Your data stays in this browser.</p>
@@ -1481,7 +1481,7 @@ window.addEventListener('pagehide', () => window.__zeroBootOrbDestroy?.(), { onc
       <label>Assists (optional)<input class="bt-input" id="btPostAssists" type="number" min="0" max="100" inputmode="numeric"></label>
       <label>Steals (optional)<input class="bt-input" id="btPostSteals" type="number" min="0" max="100" inputmode="numeric"></label>
     </div>
-    <p class="bt-inline-hint">You can share stats whenever you feel like it. They will be saved in Battle Mode for now; Hoop Central logging can be connected later.</p>
+    <p class="bt-inline-hint">Your Hoop Central game statistics are available in Battle Mode when your latest export is imported. Add a reflection here to keep the context alongside your recorded stats.</p>
     <div class="bt-postgame-actions"><button class="bt-action secondary" id="btPostLater" type="button">NOT NOW</button><button class="bt-action" id="btPostSave" type="button">SAVE REFLECTION</button></div>
   </section>
 </div>
@@ -4519,10 +4519,24 @@ function normalise(raw,source){
  const cleanEvents=events.filter(e=>e&&typeof e.k==='string').map(e=>({
   k:e.k,m:e.m?1:0,md:e.md==='g'?'g':'p',t:Number(e.t)||0,g:Number(e.g)||0
  }));
+ const workouts=Array.isArray(raw.workouts)?raw.workouts:[];
+ const workoutShots=[];
+ const zoneById={'left-corner-3':0,'left-wing-3':1,'top-key-3':2,'right-wing-3':3,'right-corner-3':4,'left-midrange':5,'top-midrange':6,'right-midrange':7,'paint':8,'free-throw':9,'left-block':10,'right-block':11};
+ workouts.forEach(w=>{
+  (Array.isArray(w.spots)?w.spots:[]).forEach(spot=>{
+   const attempts=Math.max(0,Math.min(2000,Number(spot.attempts)||0));
+   const makes=Math.max(0,Math.min(attempts,Number(spot.makes)||0));
+   for(let n=0;n<attempts;n++)workoutShots.push({
+    x:Number(spot.x)||250,y:Number(spot.y)||100,m:n<makes?1:0,md:'p',
+    p:Number(spot.p)===3?3:2,z:Number.isInteger(zoneById[spot.id])?zoneById[spot.id]:-1,
+    t:Number(w.startedAt)||0,g:0,c:'workout'
+   });
+  });
+ });
  return {
   version:1,source:source||'import',updatedAt:raw.exportedAt||new Date().toISOString(),
   profile:{name:String(profile.name||''),number:String(profile.number||profile.num||''),position:String(profile.position||profile.pos||'PG'),age:String(profile.age||''),height:String(profile.height||profile.ht||'')},
-  shots:cleanShots,events:cleanEvents
+  shots:cleanShots.concat(workoutShots),events:cleanEvents,workouts:workouts
  };
 }
 function fromLive(){
@@ -4544,8 +4558,8 @@ function current(){
 function status(){
  const el=$('#btHoopCentralStatus');if(!el)return;
  const live=fromLive(),saved=fromSaved();
- if(live)el.textContent='LIVE LINK DETECTED — '+live.shots.length+' shots and '+live.events.length+' game events available from Hoop Central in this browser.';
- else if(saved)el.textContent='IMPORTED BACKUP AVAILABLE — '+saved.shots.length+' shots and '+saved.events.length+' game events. Import a newer export whenever you update Hoop Central.';
+ if(live)el.textContent='LIVE LINK DETECTED — '+live.shots.length+' shot records, '+live.events.length+' game events and '+(live.workouts||[]).length+' saved workouts available from Hoop Central in this browser.';
+ else if(saved)el.textContent='IMPORTED BACKUP AVAILABLE — '+saved.shots.length+' shot records, '+saved.events.length+' game events and '+(saved.workouts||[]).length+' saved workouts. Import a newer export whenever you update Hoop Central.';
  else el.textContent='NO DATA LINKED YET — open Hoop Central in this browser or import a JSON export from its player profile.';
 }
 function importFile(file){
@@ -4596,7 +4610,7 @@ function render(type){
  const d=current();
  if(!d){
   panel.hidden=false;
-  panel.innerHTML='<div class="bt-intel-kicker">PERFORMANCE INTELLIGENCE</div><div class="bt-intel-title">HOOP CENTRAL LINK NOT FOUND</div><p class="bt-intel-muted">Open Hoop Central in this browser or import its JSON export in Battle Mode settings. ZERO will not invent ratings or shooting statistics.</p>';
+  panel.innerHTML='<div class="bt-intel-kicker">PERFORMANCE INTELLIGENCE</div><div class="bt-intel-title">HOOP CENTRAL LINK NOT FOUND</div><p class="bt-intel-muted">Import your Hoop Central export in Battle Mode settings to populate this report with your recorded game and practice statistics. ZERO will not invent ratings or shooting statistics.</p>';
   status();return;
  }
  const mode=type==='game'?'g':'p',label=mode==='g'?'GAME DATA':'PRACTICE DATA',s=statsFor(d,mode),profile=d.profile||{};
