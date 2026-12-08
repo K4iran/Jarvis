@@ -1258,9 +1258,15 @@ html[data-theme="light"] #zero-startup-sequence .zero-boot-orbit{border-color:rg
 html[data-theme="light"] #zero-startup-sequence .zero-boot-scan{background:linear-gradient(90deg,transparent,rgba(35,115,210,.58),transparent)!important}
 </style>
 <style id="zero-integrated-app-panels">
-.hoop-central-embed-wrap{width:100%;min-width:0;min-height:620px;grid-column:1/-1;overflow:hidden}
-.hoop-central-embed{display:block;width:100%;height:min(78dvh,980px);min-height:620px;border:0;background:#080b0f}
-@media(max-width:560px){.hoop-central-embed{height:78vh;min-height:620px}}
+#integratedAppScreen{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#080b0f;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body.integrated-app-open{overflow:hidden}
+body.integrated-app-open #app{visibility:hidden;pointer-events:none}
+#integratedAppScreen.is-open{display:flex}
+#integratedAppTop{height:54px;min-height:54px;display:flex;align-items:center;padding:0 12px;background:rgba(5,12,22,.98);border-bottom:1px solid rgba(88,223,255,.22);z-index:2}
+#integratedAppBack{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 15px;border:1px solid rgba(88,223,255,.3);border-radius:3px;background:rgba(88,223,255,.07);color:#d9f7ff;font:500 11px "JetBrains Mono",monospace;letter-spacing:.08em;cursor:pointer}
+#integratedAppBack:active{transform:scale(.98)}
+#integratedAppFrame{display:block;flex:1 1 auto;width:100%;height:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;border:0;background:#080b0f}
+@media(max-width:560px){#integratedAppTop{height:50px;min-height:50px;padding:0 9px}#integratedAppFrame{height:calc(100dvh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 </style></head><body>
 <div id="zero-startup-sequence" class="is-active" role="status" aria-live="polite" aria-label="Z.E.R.O. starting">
   <div class="zero-boot-noise" aria-hidden="true"></div>
@@ -1377,6 +1383,10 @@ window.addEventListener('pagehide', () => window.__zeroBootOrbDestroy?.(), { onc
 <section id="disp" class="fr" aria-label="Visualisation channel"><div class="hd"><span class="lbl" id="dt">Visualisation channel</span><button class="ib" id="dx" aria-label="Close view" hidden><svg class="ic"><use href="#i-x"/></svg></button></div><div id="dv"></div></section>
 </main></div>
 
+<div id="integratedAppScreen" aria-label="Integrated application" aria-hidden="true">
+  <header id="integratedAppTop"><button id="integratedAppBack" type="button"><span aria-hidden="true">←</span><span>BACK TO VISUALS &amp; STATS</span></button></header>
+  <iframe id="integratedAppFrame" title="Integrated app" allow="camera; microphone; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
+</div>
 
 <div id="battleMode" hidden aria-hidden="true">
   <header class="bt-top">
@@ -1783,8 +1793,8 @@ const chip=t=>`<span class="chip mono">${t}</span>`,row=(k,v,ok)=>`<div class="r
 function profileMemoryHTML(){const entries=ZeroMemory.entries();if(!entries.length)return '<div class="profile-memory" data-memory-profile><div class="profile-memory-empty"><span class="mono">MEMORY CORE / EMPTY</span><p>Z.E.R.O. has not saved any personal details yet. Tell ZERO “remember that…” to add something here.</p></div></div>';const groups={'PERSONAL DETAILS':[],'BASKETBALL':[],'GOALS & PREFERENCES':[],'OTHER MEMORIES':[]};entries.forEach(([key,value])=>{const k=String(key).toLowerCase(),g=/basket|position|height|weight|team|shoot|game|training|court|player|jersey|ppg|assist|defen|handle/.test(k)?'BASKETBALL':/goal|prefer|like|dislike|style|routine|music|clothing|food|school|study/.test(k)?'GOALS & PREFERENCES':/name|age|birthday|location|calendar|personal|family/.test(k)?'PERSONAL DETAILS':'OTHER MEMORIES';groups[g].push([key,value])});const safe=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<div class="profile-memory" data-memory-profile><div class="profile-memory-head"><span class="mono">MEMORY CORE / ACTIVE</span><b>'+entries.length+' SAVED '+(entries.length===1?'DETAIL':'DETAILS')+'</b></div>'+Object.entries(groups).filter(([,a])=>a.length).map(([h,a])=>'<section class="profile-memory-group"><h3>'+h+'</h3><div class="profile-memory-grid">'+a.map(([k,v])=>'<article class="profile-memory-card"><span>'+safe(k)+'</span><p>'+safe(v)+'</p></article>').join('')+'</div></section>').join('')+'<p class="profile-memory-foot">Stored locally in this browser • Only details ZERO has explicitly saved appear here</p></div>'}
 const P={
 profile:{l:'PERSONAL PROFILE',i:'#i-user',s:'ZERO MEMORY',d:'Everything Z.E.R.O. has saved about you in this browser.',v:()=>profileMemoryHTML()},
-lifeos:{l:'LIFEOS',i:'#i-life',s:'PERSONAL PROGRESSION',d:'Your LifeOS app, embedded inside ZERO and using its existing saved data.',v:()=>'<div class="lifeos-embed-wrap"><iframe id="lifeosFrame" class="lifeos-embed" src="https://k4iran.github.io/Jarvis/LifeOS.html" title="LifeOS personal progression tracker" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'},
-hoop:{l:'HOOP CENTRAL',i:'#i-hoop',s:'BASKETBALL STATS',d:'',v:()=>'<div class="hoop-central-embed-wrap"><iframe id="hoopCentralFrame" class="hoop-central-embed" src="./basketball/index.html" title="Hoop Central" loading="eager"></iframe></div>'},
+lifeos:{l:'LIFEOS',i:'#i-life',s:'PERSONAL PROGRESSION',d:'Your full-screen LifeOS app.',v:()=>'<div class="integrated-app-launch-state"></div>'},
+hoop:{l:'HOOP CENTRAL',i:'#i-hoop',s:'BASKETBALL STATS',d:'',v:()=>'<div class="integrated-app-launch-state"></div>'},
 status:{l:'SYSTEM STATUS',i:'#i-stat',s:'LIVE INTERFACE',d:'',v:()=>[row('Interface','Loaded',1),row('Animation system',S.rm?'Reduced':'Active',1),row('Orb renderer',orbInfo,orbInfo!=='Unavailable'),row('Viewport',innerWidth+' × '+innerHeight+' px'),row('Interface mode',state.toUpperCase())].join('')}};
 window.addEventListener("zero:memory-updated",()=>{const host=$("#dv [data-memory-profile]");if(host)host.outerHTML=profileMemoryHTML()});
 const idleHTML=`<div class="idle"><p class="lbl" style="color:var(--t)">Choose a panel</p></div>`;
@@ -2384,7 +2394,19 @@ async function playZeroStreamBlob(blob, sentence = '') {
 
 function renderDisp(){const p=P[view];$('#disp').dataset.panel=view;$('#dt').textContent=p?p.l:'Visualisation channel';$('#dv').innerHTML=`<div class="fade">${p?p.v():idleHTML}</div>`;$('#dx').hidden=!p}
 function setTab(tab){const data=tab==='data';$('#app').classList.toggle('data-tab',data);$('#homeTab').classList.toggle('active',!data);$('#dataTab').classList.toggle('active',data);$('#homeTab').setAttribute('aria-pressed',String(!data));$('#dataTab').setAttribute('aria-pressed',String(data));window.__zeroOrbSetPresentation?.(false,'response');if(data)renderDisp()}
-function setView(v){view=v;if(v==='idle'){renderDisp();setTab('home')}else{setTab('data')}}
+function syncIntegratedAppScreen(){
+ const screen=$('#integratedAppScreen'),frame=$('#integratedAppFrame');
+ const isApp=view==='hoop'||view==='lifeos';
+ document.body.classList.toggle('integrated-app-open',isApp);
+ screen.classList.toggle('is-open',isApp);
+ screen.setAttribute('aria-hidden',String(!isApp));
+ if(isApp){
+  const src=view==='hoop'?'./basketball/index.html':'https://k4iran.github.io/Jarvis/LifeOS.html';
+  if(frame.dataset.app!==view){frame.dataset.app=view;frame.src=src;frame.title=view==='hoop'?'Hoop Central':'LifeOS';}
+ }else if(frame.dataset.app){frame.src='about:blank';delete frame.dataset.app;}
+}
+function setView(v){view=v;if(v==='idle'){renderDisp();setTab('home')}else{setTab('data')}syncIntegratedAppScreen()}
+$('#integratedAppBack').addEventListener('click',()=>setView('idle'));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='zero-close-basketball'&&view==='hoop')setView('idle')});
 $$('#bar [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $('#dx').onclick=()=>setView('idle');
