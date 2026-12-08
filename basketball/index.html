@@ -960,5 +960,8 @@ window.cr()};
 })();
 
 </script>
+<script>
+(()=>{const scroller=document.querySelector('main');if(!scroller)return;let last=scroller.scrollTop;scroller.addEventListener('scroll',()=>{const y=scroller.scrollTop,delta=y-last;if(Math.abs(delta)>2){parent.postMessage({type:'zero-app-scroll',down:y>24&&delta>0},location.origin);last=y;}},{passive:true});})();
+</script>
 <script src="jarvis.js"></script>
 </body></html>
