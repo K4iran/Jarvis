@@ -1262,11 +1262,12 @@ html[data-theme="light"] #zero-startup-sequence .zero-boot-scan{background:linea
 body.integrated-app-open{overflow:hidden}
 body.integrated-app-open #app{visibility:hidden;pointer-events:none}
 #integratedAppScreen.is-open{display:flex}
-#integratedAppTop{height:54px;min-height:54px;display:flex;align-items:center;padding:0 12px;background:rgba(5,12,22,.98);border-bottom:1px solid rgba(88,223,255,.22);z-index:2}
-#integratedAppBack{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 15px;border:1px solid rgba(88,223,255,.3);border-radius:3px;background:rgba(88,223,255,.07);color:#d9f7ff;font:500 11px "JetBrains Mono",monospace;letter-spacing:.08em;cursor:pointer}
+#integratedAppTop{height:42px;min-height:42px;display:flex;align-items:center;padding:0 10px;background:rgba(5,12,22,.96);border-bottom:1px solid rgba(88,223,255,.18);z-index:2;overflow:hidden;transition:height .2s ease,min-height .2s ease,opacity .18s ease,padding .2s ease,border-width .2s ease}
+#integratedAppBack{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:29px;padding:0 10px;border:1px solid rgba(88,223,255,.26);border-radius:3px;background:rgba(88,223,255,.06);color:#d9f7ff;font:500 9px "JetBrains Mono",monospace;letter-spacing:.05em;cursor:pointer}
 #integratedAppBack:active{transform:scale(.98)}
-#integratedAppFrame{display:block;flex:1 1 auto;width:100%;height:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;border:0;background:#080b0f}
-@media(max-width:560px){#integratedAppTop{height:50px;min-height:50px;padding:0 9px}#integratedAppFrame{height:calc(100dvh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+#integratedAppScreen.is-scrolled-down #integratedAppTop{height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0;border-bottom-width:0}
+#integratedAppFrame{display:block;flex:1 1 auto;width:100%;height:calc(100dvh - 42px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;border:0;background:#080b0f}
+@media(max-width:560px){#integratedAppTop{height:38px;min-height:38px;padding:0 8px}#integratedAppFrame{height:calc(100dvh - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 </style></head><body>
 <div id="zero-startup-sequence" class="is-active" role="status" aria-live="polite" aria-label="Z.E.R.O. starting">
   <div class="zero-boot-noise" aria-hidden="true"></div>
@@ -2402,12 +2403,17 @@ function syncIntegratedAppScreen(){
  screen.setAttribute('aria-hidden',String(!isApp));
  if(isApp){
   const src=view==='hoop'?'./basketball/index.html':'https://k4iran.github.io/Jarvis/LifeOS.html';
+  screen.classList.remove('is-scrolled-down');
   if(frame.dataset.app!==view){frame.dataset.app=view;frame.src=src;frame.title=view==='hoop'?'Hoop Central':'LifeOS';}
- }else if(frame.dataset.app){frame.src='about:blank';delete frame.dataset.app;}
+ }else if(frame.dataset.app){frame.src='about:blank';delete frame.dataset.app;screen.classList.remove('is-scrolled-down');}
 }
 function setView(v){view=v;if(v==='idle'){renderDisp();setTab('home')}else{setTab('data')}syncIntegratedAppScreen()}
 $('#integratedAppBack').addEventListener('click',()=>setView('idle'));
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='zero-close-basketball'&&view==='hoop')setView('idle')});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||!e.data)return;
+ if(e.data.type==='zero-close-basketball'&&view==='hoop')setView('idle');
+ if(e.data.type==='zero-app-scroll'&&(view==='hoop'||view==='lifeos'))$('#integratedAppScreen').classList.toggle('is-scrolled-down',!!e.data.down);
+});
 $$('#bar [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $('#dx').onclick=()=>setView('idle');
 let settingsSection="personalisation";
