@@ -49,6 +49,7 @@ svg{width:100%;height:auto;display:block}
 <script>
 
 const K='lifeos.v1',$=s=>document.querySelector(s);
+(()=>{let last=window.scrollY;window.addEventListener('scroll',()=>{const y=window.scrollY,delta=y-last;if(Math.abs(delta)>2){parent.postMessage({type:'zero-app-scroll',down:y>24&&delta>0},location.origin);last=y;}},{passive:true});})();
 const CATS={sc:{n:'Self-Care',d:'Routine and daily wellbeing',i:'✨'},in:{n:'Intelligence',d:'Learning and knowledge',i:'🧠'},bb:{n:'Basketball',d:'Game performance',i:'🏀'},ph:{n:'Physical',d:'Athletic capabilities',i:'⚡'}};
 const ATTR={sc:['Hygiene','Style','Routine','Consistency'],in:['Academics','Learning','Knowledge','Problem-Solving'],bb:['Scoring','Playmaking','Defense','Rebounding','Efficiency'],ph:['Speed','Agility','Vertical','Stamina','Strength']};
 const XPV={quest:10,game:20,test:15,acad:15}; // default XP values
